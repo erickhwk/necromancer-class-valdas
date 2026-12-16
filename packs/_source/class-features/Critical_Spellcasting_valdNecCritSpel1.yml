@@ -1,7 +1,7 @@
 _id: valdNecCritSpel1
 name: Critical Spellcasting
 type: feat
-img: icons/svg/upgrade.svg
+img: icons/magic/unholy/strike-body-explode-disintegrate.webp
 folder: valdNecCFolder01
 sort: 600000
 ownership:
@@ -12,7 +12,7 @@ flags:
 effects:
   - _id: valdNecCritSpAE1
     name: Critical Spellcasting (Spell Crit Threshold)
-    img: icons/svg/upgrade.svg
+    img: icons/magic/unholy/strike-body-explode-disintegrate.webp
     transfer: true
     disabled: false
     duration:

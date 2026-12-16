@@ -1,7 +1,7 @@
 _id: valdNecCritSpel2
 name: Improved Critical Spellcasting
 type: feat
-img: icons/svg/upgrade.svg
+img: icons/magic/death/projectile-skull-fire-purple.webp
 folder: valdNecCFolder01
 sort: 650000
 ownership:
@@ -12,7 +12,7 @@ flags:
 effects:
   - _id: valdNecCritSpAE2
     name: Critical Spellcasting (Spell Crit Threshold 18+)
-    img: icons/svg/upgrade.svg
+    img: icons/magic/death/projectile-skull-fire-purple.webp
     transfer: true
     disabled: false
     duration:

@@ -1,7 +1,7 @@
 _id: valdNecChrnBoon1
 name: Charnel Aura
 type: feat
-img: icons/svg/upgrade.svg
+img: icons/magic/unholy/hands-circle-light-green.webp
 folder: valdNecOFolder01
 sort: 100000
 ownership:
@@ -10,7 +10,7 @@ flags: {}
 effects:
   - _id: valdNecChrBnAE01
     name: Charnel Aura (+1)
-    img: icons/svg/upgrade.svg
+    img: icons/magic/unholy/hands-circle-light-green.webp
     transfer: false
     disabled: false
     duration:
@@ -47,7 +47,7 @@ effects:
     _key: '!items.effects!valdNecChrnBoon1.valdNecChrBnAE01'
   - _id: valdNecChrBnAE02
     name: Charnel Aura (+2)
-    img: icons/svg/upgrade.svg
+    img: icons/magic/unholy/hands-circle-light-green.webp
     transfer: false
     disabled: false
     duration:
@@ -84,7 +84,7 @@ effects:
     _key: '!items.effects!valdNecChrnBoon1.valdNecChrBnAE02'
   - _id: valdNecChrBnAE03
     name: Charnel Aura (+3)
-    img: icons/svg/upgrade.svg
+    img: icons/magic/unholy/hands-circle-light-green.webp
     transfer: false
     disabled: false
     duration:
