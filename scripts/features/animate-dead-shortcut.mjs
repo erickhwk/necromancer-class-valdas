@@ -21,7 +21,8 @@ export function registerAnimateDeadShortcut() {
  * Find the module's Necromancer version of Animate Dead on the actor.
  * The SRD/PHB spell shares the "animate-dead" identifier, so prefer the copy
  * whose compendium source is this module, and only then fall back to the
- * identifier (e.g. for actors whose spell was dragged in manually).
+ * identifier (e.g. for actors whose spell was dragged in manually). The
+ * standard spell (1 minute casting time) is never used as a fallback.
  * @param {Actor5e} actor
  * @returns {Item5e|undefined}
  */
@@ -30,8 +31,7 @@ function findNecromancerAnimateDead(actor) {
   if ( sourced ) return sourced;
   const spells = actor.items.filter(i => (i.type === "spell") && (i.system?.identifier === SPELL_IDENTIFIER));
   return spells.find(i => i._stats?.compendiumSource === SPELL_UUID)
-    ?? spells.find(i => i.system?.activation?.type === "action")
-    ?? spells[0];
+    ?? spells.find(i => i.system?.activation?.type === "action");
 }
 
 function onPreUseActivity(activity, _usageConfig, _dialogConfig, _messageConfig) {
