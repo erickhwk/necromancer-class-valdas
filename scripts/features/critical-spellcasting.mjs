@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../constants.mjs";
-import { getPrimaryHandlerId } from "../util.mjs";
+import { getPrimaryHandlerId, t } from "../util.mjs";
 
 const FEATURE_ID = "critical-spellcasting";
 const IMPROVEMENT_ID = "critical-spellcasting-improvement";
@@ -12,73 +12,87 @@ export function registerCriticalSpellcasting() {
   console.log(`${MODULE_ID} | registering Critical Spellcasting hooks`);
   Hooks.on("createChatMessage", onChatMessage);
   Hooks.on("renderChatMessageHTML", attachApplyButton);
+  Hooks.on("dnd5e.preRollAttackV2", onPreRollAttack);
 }
+
+/* -------------------------------------------- */
+/*  Improved Critical (spell attacks)           */
+/* -------------------------------------------- */
+
+/**
+ * dnd5e only applies `flags.dnd5e.spellCriticalThreshold` to attacks made by
+ * *spell* items. Features that make spell attacks (e.g. Charnel Touch, a melee
+ * spell attack on a feat) would otherwise still crit only on a 20. Apply the
+ * actor's spell crit threshold to any spell attack that isn't a spell item.
+ */
+function onPreRollAttack(config) {
+  try {
+    const activity = config?.subject;
+    const item = activity?.item;
+    const actor = activity?.actor;
+    if ( !item || !actor || (item.type === "spell") ) return;
+    if ( !["msak", "rsak"].includes(activity.actionType) ) return;
+
+    const threshold = Number(actor.flags?.dnd5e?.spellCriticalThreshold);
+    if ( !Number.isFinite(threshold) || (threshold >= 20) ) return;
+
+    for ( const roll of config.rolls ?? [] ) {
+      roll.options ??= {};
+      roll.options.criticalSuccess = Math.min(roll.options.criticalSuccess ?? 20, threshold);
+    }
+  } catch(err) {
+    console.error(`${MODULE_ID} | Critical Spellcasting attack hook failed`, err);
+  }
+}
+
+/* -------------------------------------------- */
+/*  Critical Failures (saving throws)           */
+/* -------------------------------------------- */
 
 async function onChatMessage(message) {
   try {
-    if (recentlyHandled.has(message.id)) return;
+    if ( recentlyHandled.has(message.id) ) return;
 
     const rolls = message.rolls ?? [];
-    if (rolls.length === 0) return;
+    if ( rolls.length === 0 ) return;
 
+    // dnd5e flags every saving throw message with roll.type "save".
     const dnd5eFlags = message.flags?.dnd5e;
-    const rollType = dnd5eFlags?.roll?.type;
-    const messageType = dnd5eFlags?.messageType;
-    let activityUuid = dnd5eFlags?.activity?.uuid ?? dnd5eFlags?.activityUuid;
-    // dnd5e 5.x links saves to their originating spell card message via
-    // flags.dnd5e.originatingMessage. Resolve through it to find the activity.
-    if (!activityUuid && dnd5eFlags?.originatingMessage) {
-      const originMsg = game.messages.get(dnd5eFlags.originatingMessage);
-      activityUuid = originMsg?.flags?.dnd5e?.activity?.uuid
-        ?? originMsg?.flags?.dnd5e?.activityUuid
-        ?? null;
-    }
+    if ( dnd5eFlags?.roll?.type !== "save" ) return;
 
-    // Heuristic check: does this look like a save roll?
-    const flavor = String(message.flavor ?? "").toLowerCase();
-    const looksLikeSave = rollType === "save"
-      || messageType === "savingThrow"
-      || flavor.includes("saving throw")
-      || flavor.includes("save");
-    if (!looksLikeSave) {
-      return;
-    }
-
-    if (!activityUuid) return;
+    // A save rolled from a spell's chat card carries a link back to that card,
+    // which in turn identifies the activity that forced the save.
+    const originatingMessageId = dnd5eFlags.originatingMessage ?? null;
+    const originMsg = originatingMessageId ? game.messages.get(originatingMessageId) : null;
+    const activityUuid = originMsg?.flags?.dnd5e?.activity?.uuid ?? null;
+    if ( !activityUuid ) return;
 
     const activity = await fromUuid(activityUuid);
-    if (!activity) return;
+    if ( !activity ) return;
 
     const sourceItem = activity.item;
-    if (sourceItem?.type !== "spell") return;
+    if ( sourceItem?.type !== "spell" ) return;
 
     const sourceActor = activity.actor;
-    if (!sourceActor) return;
+    if ( !sourceActor ) return;
 
-    const csFeature = sourceActor.items.find(
-      i => i.system?.identifier === FEATURE_ID
-    );
-    if (!csFeature) return;
+    const csFeature = sourceActor.items.find(i => i.system?.identifier === FEATURE_ID);
+    if ( !csFeature ) return;
 
-    const csImprovement = sourceActor.items.find(
-      i => i.system?.identifier === IMPROVEMENT_ID
-    );
+    const csImprovement = sourceActor.items.find(i => i.system?.identifier === IMPROVEMENT_ID);
     const threshold = csImprovement ? 2 : 1;
 
     const naturalRoll = extractNaturalD20(rolls[0]);
-    if (typeof naturalRoll !== "number") return;
-    if (naturalRoll > threshold) return;
+    if ( typeof naturalRoll !== "number" ) return;
+    if ( naturalRoll > threshold ) return;
 
-    const targetActor = await resolveTargetActor(message);
-    if (!targetActor) return;
+    const targetActor = resolveTargetActor(message);
+    if ( !targetActor ) return;
 
     recentlyHandled.add(message.id);
     setTimeout(() => recentlyHandled.delete(message.id), 5000);
 
-    if (game.user.id !== getPrimaryHandlerId(sourceActor)) return;
-
-    const hasDamage = (activity.damage?.parts?.length ?? 0) > 0;
-    const originatingMessageId = dnd5eFlags?.originatingMessage ?? null;
+    if ( game.user.id !== getPrimaryHandlerId(sourceActor) ) return;
 
     await postCard({
       sourceActor,
@@ -86,61 +100,72 @@ async function onChatMessage(message) {
       targetActor,
       naturalRoll,
       threshold,
-      hasDamage,
+      hasDamage: (activity.damage?.parts?.length ?? 0) > 0,
       activityUuid,
       originatingMessageId,
+      scaling: Number(originMsg?.system?.scaling ?? originMsg?.flags?.dnd5e?.scaling ?? 0) || 0
     });
-  } catch (err) {
+  } catch(err) {
     console.error(`${MODULE_ID} | Critical Spellcasting hook failed`, err);
   }
 }
 
+/**
+ * The kept natural d20 result of a saving throw roll.
+ * @param {Roll} roll
+ * @returns {number|null}
+ */
 function extractNaturalD20(roll) {
-  if (!roll) return null;
-  const fromTerms = roll.terms?.[0]?.results?.find(r => !r.discarded)?.result;
-  if (typeof fromTerms === "number") return fromTerms;
-  const fromDice = roll.dice?.[0]?.results?.[0]?.result;
-  if (typeof fromDice === "number") return fromDice;
-  return null;
+  if ( !roll ) return null;
+  const d20 = roll.d20 ?? roll.dice?.find(d => d.faces === 20);
+  const kept = d20?.results?.find(r => r.active && !r.discarded) ?? d20?.results?.find(r => !r.discarded);
+  return typeof kept?.result === "number" ? kept.result : null;
 }
 
-async function resolveTargetActor(message) {
+function esc(text) {
+  const div = document.createElement("div");
+  div.textContent = String(text ?? "");
+  return div.innerHTML;
+}
+
+function resolveTargetActor(message) {
   const speaker = message.speaker;
-  if (speaker?.token) {
+  if ( speaker?.token ) {
     const scene = game.scenes.get(speaker.scene) ?? canvas.scene;
     const tokenDoc = scene?.tokens?.get(speaker.token);
-    if (tokenDoc?.actor) return tokenDoc.actor;
+    if ( tokenDoc?.actor ) return tokenDoc.actor;
   }
-  if (speaker?.actor) {
-    const actor = game.actors.get(speaker.actor);
-    if (actor) return actor;
-  }
+  if ( speaker?.actor ) return game.actors.get(speaker.actor) ?? null;
   return null;
 }
-
 
 async function postCard({
   sourceActor, sourceItem, targetActor, naturalRoll, threshold,
-  hasDamage, activityUuid, originatingMessageId,
+  hasDamage, activityUuid, originatingMessageId, scaling
 }) {
-  const headline = `<em>${targetActor.name}</em> rolled a <strong>${naturalRoll}</strong> on its save against <em>${sourceItem.name}</em> — <strong>Critical Failure</strong>. The save automatically fails. Skip the spell's normal damage; roll the critical damage below instead.`;
+  const headline = t("CriticalSpellcasting.Headline", {
+    target: `<em>${esc(targetActor.name)}</em>`,
+    roll: `<strong>${naturalRoll}</strong>`,
+    spell: `<em>${esc(sourceItem.name)}</em>`
+  });
 
   const damageBlock = hasDamage
-    ? `<p>Critical damage doubles the spell's damage dice (Foundry handles upcast/cantrip scaling automatically). Click below to roll.</p>`
-    : `<p><em>This spell has no damage component.</em></p>`;
+    ? `<p>${t("CriticalSpellcasting.DamageHint")}</p>`
+    : `<p><em>${t("CriticalSpellcasting.NoDamage")}</em></p>`;
 
   const button = hasDamage
-    ? `<div class="card-buttons"><button type="button" data-action="critical-spellcasting-roll"><i class="fa-solid fa-dice-d20"></i> Roll Critical Damage</button></div>`
+    ? `<div class="card-buttons"><button type="button" data-action="critical-spellcasting-roll">`
+      + `<i class="fa-solid fa-dice-d20"></i> ${t("CriticalSpellcasting.RollButton")}</button></div>`
     : "";
 
   const content = `
 <div class="dnd5e2 chat-card">
   <section class="card-header description">
     <header class="summary">
-      <img class="gold-icon" src="${sourceItem.img || "icons/svg/skull.svg"}" alt="Critical Spellcasting">
+      <img class="gold-icon" src="${sourceItem.img || "icons/svg/skull.svg"}" alt="${t("CriticalSpellcasting.Title")}">
       <div class="name-stacked border">
-        <span class="title">Critical Spellcasting</span>
-        <span class="subtitle">Necromancer ${threshold === 2 ? "L14+" : "L5+"}</span>
+        <span class="title">${t("CriticalSpellcasting.Title")}</span>
+        <span class="subtitle">${t(threshold === 2 ? "CriticalSpellcasting.SubtitleImproved" : "CriticalSpellcasting.Subtitle")}</span>
       </div>
     </header>
     <section class="details card-content">
@@ -170,66 +195,65 @@ async function postCard({
         sourceItemUuid: sourceItem.uuid,
         activityUuid,
         originatingMessageId,
-      },
-    },
+        scaling
+      }
+    }
   });
 }
 
 function attachApplyButton(message, html) {
-  if (message.getFlag(MODULE_ID, "type") !== FLAG_TYPE) return;
+  if ( message.getFlag(MODULE_ID, "type") !== FLAG_TYPE ) return;
   const root = html instanceof HTMLElement ? html : html?.[0];
   const button = root?.querySelector('button[data-action="critical-spellcasting-roll"]');
-  if (!button) return;
+  if ( !button ) return;
 
-  if (message.getFlag(MODULE_ID, FLAG_APPLIED)) {
+  if ( message.getFlag(MODULE_ID, FLAG_APPLIED) ) {
     button.disabled = true;
-    button.innerHTML = '<i class="fa-solid fa-check"></i> Rolled';
+    button.innerHTML = `<i class="fa-solid fa-check"></i> ${t("CriticalSpellcasting.Rolled")}`;
     return;
   }
 
-  button.addEventListener("click", async (event) => {
+  button.addEventListener("click", async event => {
     event.preventDefault();
-    await rollAndApplyCriticalDamage(message, button);
+    await rollCriticalDamage(message, button);
   });
 }
 
-async function rollAndApplyCriticalDamage(message, button) {
+async function rollCriticalDamage(message, button) {
   try {
     const activityUuid = message.getFlag(MODULE_ID, "activityUuid");
-    const originatingMessageId = message.getFlag(MODULE_ID, "originatingMessageId");
-    if (!activityUuid) return;
+    if ( !activityUuid ) return;
 
-    const activity = await fromUuid(activityUuid);
-    if (!activity?.rollDamage) {
-      ui.notifications.warn(
-        "Critical Spellcasting: activity not found or doesn't support damage rolls."
-      );
+    let activity = await fromUuid(activityUuid);
+    if ( !activity?.rollDamage ) {
+      ui.notifications.warn(t("CriticalSpellcasting.MissingActivity"));
       return;
     }
 
-    // Read the cast's slot level from the original spell card to scale upcasts
-    // correctly. Cantrip scaling is handled by Foundry from character level.
-    const originMsg = originatingMessageId ? game.messages.get(originatingMessageId) : null;
-    const spellLevel = originMsg?.flags?.dnd5e?.use?.spellLevel
-      ?? originMsg?.flags?.dnd5e?.use?.castLevel
-      ?? null;
-
-    // Foundry doubles damage dice via `isCritical: true` on rollDamage's
-    // config (see dnd5e source ~line 28654). dnd5e applies it to every damage
-    // part, respects upcast/cantrip scaling, and posts the roll to chat.
-    // The resulting damage card has the standard Apply button — the DM/player
-    // applies the damage manually (auto-apply is left to MIDI-QOL or similar).
-    const rollConfig = { isCritical: true };
-    if (spellLevel != null) rollConfig.spellLevel = spellLevel;
-
-    await activity.rollDamage(rollConfig, { configure: false });
-
-    await message.setFlag(MODULE_ID, FLAG_APPLIED, true);
-    if (button) {
-      button.disabled = true;
-      button.innerHTML = '<i class="fa-solid fa-check"></i> Rolled';
+    // Re-apply the cast's upcast level the same way dnd5e does for its own chat
+    // card buttons: clone the item with the scaling flag so both damage-part
+    // scaling and any @scaling references in formulas resolve correctly.
+    // Cantrip scaling is derived from character level and needs no help.
+    const scaling = Number(message.getFlag(MODULE_ID, "scaling") ?? 0) || 0;
+    if ( scaling > 0 ) {
+      const item = activity.item.clone({ "flags.dnd5e.scaling": scaling }, { keepId: true });
+      activity = item.system.activities.get(activity.id) ?? activity;
     }
-  } catch (err) {
+
+    // `isCritical` makes dnd5e double every damage die (respecting the world's
+    // critical damage settings). The resulting damage card has the standard
+    // Apply buttons, so the damage is applied to the target as usual.
+    const originatingMessageId = message.getFlag(MODULE_ID, "originatingMessageId");
+    const messageConfig = originatingMessageId
+      ? { data: { "flags.dnd5e.originatingMessage": originatingMessageId } } : {};
+    await activity.rollDamage({ isCritical: true, scaling }, { configure: false }, messageConfig);
+
+    if ( message.isOwner ) await message.setFlag(MODULE_ID, FLAG_APPLIED, true);
+    if ( button ) {
+      button.disabled = true;
+      button.innerHTML = `<i class="fa-solid fa-check"></i> ${t("CriticalSpellcasting.Rolled")}`;
+    }
+  } catch(err) {
     console.error(`${MODULE_ID} | Critical Spellcasting roll failed`, err);
   }
 }

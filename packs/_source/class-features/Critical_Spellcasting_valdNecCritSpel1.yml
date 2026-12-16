@@ -54,17 +54,17 @@ system:
       a critical hit on a roll of 19 or 20 on the d20.</p>
 
       <section class="secret"><p><strong>Foundry Note</strong></p>
-      <p><em>Improved Critical</em> (lowered spell-attack crit threshold
-      to 19+) is applied through the Active Effect attached to this
-      feature.</p>
-      <p><em>Critical Failures</em> are detected by the module's JS hook:
-      when a creature rolls a natural 1 on a save against one of your
-      spells, a chat card titled <strong>Critical Spellcasting</strong>
-      announces the auto-fail and posts the additional damage rolled
-      from doubled spell dice. Click the chat card's <em>Apply</em>
-      button to deal the extra damage to the target. Apply the spell's
-      base damage in full (not half) on the original spell card, since
-      the save auto-fails.</p>
+      <p><em>Improved Critical</em> (spell attacks crit on 19+) is
+      applied through the Active Effect attached to this feature. The
+      module extends it to spell attacks made by features, such as
+      <em>Charnel Touch</em>, which dnd5e would otherwise leave at 20.</p>
+      <p><em>Critical Failures</em> are detected automatically when a
+      creature rolls its save from your spell's chat card. A chat card
+      titled <strong>Critical Spellcasting</strong> announces the
+      automatic failure. For that creature, don't apply the spell's normal
+      damage: click <em>Roll Critical Damage</em> instead (all damage dice
+      doubled, upcast levels included) and apply that result to it only.
+      Other targets take the spell's normal damage as usual.</p>
       <p>The 14th-level <em>Improved Critical Spellcasting</em>
       separately upgrades both the crit threshold (to 18+) and the
       Critical Failure threshold (to a roll of 1 or 2).</p></section>

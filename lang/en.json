@@ -1,1 +1,32 @@
-{}
+{
+  "NECROMANCER_VALDAS": {
+    "AnimateDead": {
+      "MissingSpell": "Animate Dead spell not found on this actor. Make sure the level 5 Animate Dead grant has been completed."
+    },
+    "CharnelTouch": {
+      "PointsToSpend": "Points to Spend"
+    },
+    "CriticalSpellcasting": {
+      "Title": "Critical Spellcasting",
+      "Subtitle": "Necromancer (1 on the save)",
+      "SubtitleImproved": "Necromancer (1 or 2 on the save)",
+      "Headline": "{target} rolled a {roll} on its save against {spell}: <strong>Critical Failure</strong>. The save automatically fails. Don't apply the spell's normal damage to this creature; roll the critical damage below instead.",
+      "DamageHint": "Critical damage rolls all of the spell's damage dice twice (upcast and cantrip scaling included). Use the Apply buttons on the damage card to deal it to this creature only.",
+      "NoDamage": "This spell has no damage component.",
+      "RollButton": "Roll Critical Damage",
+      "Rolled": "Rolled",
+      "MissingActivity": "Critical Spellcasting: the spell's activity was not found or can't roll damage."
+    },
+    "DarkArcana": {
+      "SpellSlotLevel": "Spell Slot Level",
+      "MissingCharnelTouch": "Dark Arcana: Charnel Touch feature not found on this actor; pool not updated.",
+      "PoolFull": "<strong>Dark Arcana:</strong> Charnel Touch pool already at maximum; {restored} potential points wasted.",
+      "Restored": "<strong>Dark Arcana:</strong> Charnel Touch pool regains <strong>{restored}</strong> points.",
+      "RestoredOne": "<strong>Dark Arcana:</strong> Charnel Touch pool regains <strong>{restored}</strong> point."
+    },
+    "SlotRestore": {
+      "AlreadyAvailable": "{name} is already available; no spell slot was expended.",
+      "SlotLevelLabel": "Spell slot (1 = level {min}, 2 = level {next}, …)"
+    }
+  }
+}

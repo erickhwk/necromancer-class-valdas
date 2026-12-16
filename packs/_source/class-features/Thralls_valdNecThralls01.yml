@@ -105,6 +105,11 @@ system:
       <code>@scale.necromancer.thrall-cr</code> scale values on the
       class. Track manually — the module does not enforce the limit
       automatically.</p>
+      <p>Summoned thralls automatically use <strong>your spell attack
+      modifier</strong> and <strong>your spell save DC</strong>. The
+      <em>Animate Thralls</em> activity only offers stat blocks you can
+      control at your Necromancer level (CR 1/4 from level 2, CR 1 from
+      level 5, Deadnaught from level 7, Bloodlurk from level 9).</p>
       <p>The "Healing your Thralls" mechanic is implemented as the
       <em>Heal Undead</em> activity on your <em>Charnel Touch</em>
       feature.</p></section>
@@ -138,7 +143,7 @@ system:
         type: minute
         value: 10
         override: false
-        condition: with a spellcasting focus or component pouch
+        condition: ''
       consumption:
         scaling:
           allowed: false
@@ -184,10 +189,10 @@ system:
       creatureSizes: []
       creatureTypes: []
       match:
-        attacks: false
+        attacks: true
         disposition: true
         proficiency: false
-        saves: false
+        saves: true
         ability: ''
       profiles:
         - _id: valdNecBldlkProf
@@ -195,7 +200,7 @@ system:
           name: Bloodlurk (CR 2)
           uuid: Compendium.necromancer-class-valdas.thralls.Actor.valdNecBloodlrk1
           level:
-            min: null
+            min: 9
             max: null
           types: []
         - _id: valdNecBnbstProf
@@ -203,7 +208,7 @@ system:
           name: Bone Beast (CR 1)
           uuid: Compendium.necromancer-class-valdas.thralls.Actor.valdNecBonebst01
           level:
-            min: null
+            min: 5
             max: null
           types: []
         - _id: valdNecDdngtProf
@@ -211,7 +216,7 @@ system:
           name: Deadnaught (CR 1)
           uuid: Compendium.necromancer-class-valdas.thralls.Actor.valdNecDeadnght1
           level:
-            min: null
+            min: 7
             max: null
           types: []
         - _id: valdNecGorgrProf
@@ -219,7 +224,7 @@ system:
           name: Gorger (CR 1)
           uuid: Compendium.necromancer-class-valdas.thralls.Actor.valdNecGorger001
           level:
-            min: null
+            min: 5
             max: null
           types: []
         - _id: valdNecSkeltProf
@@ -227,7 +232,7 @@ system:
           name: Skeleton (CR 1/4)
           uuid: Compendium.necromancer-class-valdas.thralls.Actor.valdNecSkelet001
           level:
-            min: null
+            min: 2
             max: null
           types: []
         - _id: valdNecSprtsProf
@@ -235,7 +240,7 @@ system:
           name: Spirit (CR 1/4)
           uuid: Compendium.necromancer-class-valdas.thralls.Actor.valdNecSpirit001
           level:
-            min: null
+            min: 2
             max: null
           types: []
         - _id: valdNecZombsProf
@@ -243,13 +248,14 @@ system:
           name: Zombie (CR 1/4)
           uuid: Compendium.necromancer-class-valdas.thralls.Actor.valdNecZombie001
           level:
-            min: null
+            min: 2
             max: null
           types: []
       summon:
         mode: ''
         prompt: true
       visibility:
+        identifier: necromancer
         level:
           min: null
           max: null

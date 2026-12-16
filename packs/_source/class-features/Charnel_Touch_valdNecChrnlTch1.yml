@@ -29,7 +29,11 @@ system:
       <section class="secret"><p><strong>Foundry Note</strong></p>
       <p>The <strong>Strike</strong> activity rolls a melee spell attack
       and deals necrotic damage equal to the number of points you choose
-      to expend (Points to Spend slider).</p>
+      to expend (Points to Spend slider). With <em>Critical
+      Spellcasting</em> (level 5+) it scores a critical hit on 19+ (18+ at
+      level 14), and the critical hit doubles the damage automatically.</p>
+      <p>If the attack misses, click <em>Refund Resource</em> on the activity's chat
+      card to get the points back.</p>
       <p>The <strong>Heal Undead</strong> activity is also bundled here
       for convenience: in the 2024 ruleset, healing undead with Charnel
       Touch points is described under <em>Thralls</em> ("Healing your
