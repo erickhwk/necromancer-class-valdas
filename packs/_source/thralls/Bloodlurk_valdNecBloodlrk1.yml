@@ -594,8 +594,7 @@ items:
         value: >-
           <div class="ve-rd__b  ve-rd__b--3"><p><i>Constitution Saving
           Throw:</i> DC <span class="ve-rd__dc">13</span>, each creature of the
-          bloodlurk's choice in a 5-foot Emanation [Area of
-          Effect|XPHB|Emanation] origination from the lurker. <i>Failure:</i>
+          bloodlurk's choice in a 5-foot Emanation originating from the lurker. <i>Failure:</i>
           17 ([[/damage 5d6 type=necrotic]]) damage. <i>Success:</i> Half
           damage.</p></div>
         chat: ''

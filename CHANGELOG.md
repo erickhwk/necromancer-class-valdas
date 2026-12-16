@@ -5,6 +5,18 @@ All notable changes to this module will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] — 2026-12-16
+
+### Fixed
+- **Critical Spellcasting:** critical-failure damage for cantrips now includes
+  cantrip scaling (e.g. *sacred flame* at level 5 rolls 4d8, not 2d8).
+- **Critical Spellcasting:** for spells without damage, the card no longer
+  tells you to roll critical damage below.
+- **Animate Dead (Necromancer):** if the actor only has the standard *animate
+  dead* spell, the shortcut now warns that the Necromancer version is missing
+  instead of casting the standard spell.
+- **Bloodlurk:** removed a stray 5etools tag from *Blood Splash*.
+
 ## [1.1.0] — 2026-12-16
 
 ### Fixed

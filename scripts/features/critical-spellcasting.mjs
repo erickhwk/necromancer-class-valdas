@@ -233,7 +233,9 @@ async function rollCriticalDamage(message, button) {
     // Re-apply the cast's upcast level the same way dnd5e does for its own chat
     // card buttons: clone the item with the scaling flag so both damage-part
     // scaling and any @scaling references in formulas resolve correctly.
-    // Cantrip scaling is derived from character level and needs no help.
+    // Cantrip scaling comes from the roll data (character level). dnd5e reads
+    // `rollConfig.scaling ?? rollData.scaling`, so passing `scaling: 0` would
+    // override it and drop the cantrip dice: only pass a positive upcast value.
     const scaling = Number(message.getFlag(MODULE_ID, "scaling") ?? 0) || 0;
     if ( scaling > 0 ) {
       const item = activity.item.clone({ "flags.dnd5e.scaling": scaling }, { keepId: true });
@@ -246,7 +248,9 @@ async function rollCriticalDamage(message, button) {
     const originatingMessageId = message.getFlag(MODULE_ID, "originatingMessageId");
     const messageConfig = originatingMessageId
       ? { data: { "flags.dnd5e.originatingMessage": originatingMessageId } } : {};
-    await activity.rollDamage({ isCritical: true, scaling }, { configure: false }, messageConfig);
+    const rollConfig = { isCritical: true };
+    if ( scaling > 0 ) rollConfig.scaling = scaling;
+    await activity.rollDamage(rollConfig, { configure: false }, messageConfig);
 
     if ( message.isOwner ) await message.setFlag(MODULE_ID, FLAG_APPLIED, true);
     if ( button ) {
