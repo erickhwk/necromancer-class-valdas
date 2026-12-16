@@ -3,7 +3,9 @@ name: Release
 on:
   push:
     tags:
+      # Accept both "v1.2.3" and "1.2.3" (GitHub's release form doesn't add the "v").
       - 'v*.*.*'
+      - '[0-9]+.[0-9]+.[0-9]+'
 
 permissions:
   contents: write
