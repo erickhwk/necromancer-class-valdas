@@ -1,7 +1,7 @@
 _id: valdNecLichdom01
 name: Lichdom
 type: feat
-img: icons/svg/skull.svg
+img: icons/magic/death/undead-skeleton-lich-armor.webp
 folder: valdNecCFolder01
 sort: 900000
 ownership:
@@ -10,7 +10,7 @@ flags: {}
 effects:
   - _id: valdNecLichdmAE1
     name: Lichdom
-    img: icons/svg/skull.svg
+    img: icons/magic/death/undead-skeleton-lich-armor.webp
     transfer: true
     disabled: false
     duration:

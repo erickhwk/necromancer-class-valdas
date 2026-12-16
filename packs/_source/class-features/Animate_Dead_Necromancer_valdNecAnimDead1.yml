@@ -1,7 +1,7 @@
 _id: valdNecAnimDead1
 name: Animate Dead (Necromancer)
 type: feat
-img: icons/svg/upgrade.svg
+img: icons/magic/death/undead-skeleton-fire-green.webp
 folder: valdNecCFolder01
 sort: 550000
 ownership:

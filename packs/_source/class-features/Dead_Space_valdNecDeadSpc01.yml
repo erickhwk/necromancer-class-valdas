@@ -1,7 +1,7 @@
 _id: valdNecDeadSpc01
 name: Dead Space
 type: feat
-img: icons/svg/upgrade.svg
+img: icons/magic/death/grave-tombstone-glow-teal.webp
 folder: valdNecCFolder01
 sort: 400000
 ownership:

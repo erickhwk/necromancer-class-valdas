@@ -1,7 +1,7 @@
 _id: valdNecDespDisc1
 name: Despotic Discourse
 type: feat
-img: icons/svg/upgrade.svg
+img: icons/magic/control/fear-fright-shadow-monster-purple.webp
 folder: valdNecOFolder01
 sort: 200000
 ownership:
@@ -10,7 +10,7 @@ flags: {}
 effects:
   - _id: valdNecDespDscAE
     name: Despotic Discourse (INT-mod bonus to Social Skills)
-    img: icons/svg/upgrade.svg
+    img: icons/magic/control/fear-fright-shadow-monster-purple.webp
     transfer: true
     disabled: false
     duration:

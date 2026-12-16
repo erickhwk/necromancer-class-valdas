@@ -5,6 +5,14 @@ All notable changes to this module will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2] — 2026-12-16
+
+### Changed
+- **Icons:** the class, the Overlord subclass, every feature, the *animate dead*
+  spell and the Charnel Aura effects now use themed icons from Foundry's core
+  icon set instead of the generic placeholder icons. Characters that already
+  have these features keep their old icons until the items are re-added.
+
 ## [1.1.1] — 2026-12-16
 
 ### Fixed
