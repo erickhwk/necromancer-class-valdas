@@ -22,12 +22,14 @@ system:
       required).</p>
 
       <section class="secret"><p><strong>Foundry Note</strong></p>
-      <p>The 1/long-rest charge is tracked via Limited Uses on this
-      feature. Hit-point restoration on the thrall is applied manually:
-      set the thrall's HP to <code>1 + (2 × @classes.necromancer.levels)</code>
-      via its sheet (e.g., 37 at necromancer L18). The slot-spend
-      recovery is also manual — when you expend a level 3+ slot for
-      this purpose, mark the Uses back to 0/1 on the feature card.</p>
+      <p>Target the thrall and use the <em>Save Thrall</em> activity: it
+      spends the feature's use (recovered on a Long Rest) and rolls healing
+      equal to <code>1 + 2 × your Necromancer level</code>. Apply it to the
+      thrall from the chat card, leaving it at 1 Hit Point plus the
+      regained Hit Points.</p>
+      <p>The <em>Restore Use (Spell Slot)</em> activity expends a level 3+
+      spell slot of your choice and restores the use automatically. It
+      won't let you spend a slot while the use is still available.</p>
       </section>
     chat: ''
   source:
@@ -51,11 +53,137 @@ system:
     level: 18
   properties: []
   requirements: ''
-  activation:
-    type: reaction
-    cost: 1
-    condition: When a controlled thrall is reduced to 0 hit points but not destroyed outright
-  activities: {}
+  activities:
+    valdNecUndySvUse:
+      _id: valdNecUndySvUse
+      type: heal
+      name: Save Thrall
+      img: ''
+      sort: 0
+      activation:
+        type: reaction
+        value: 1
+        override: false
+        condition: When one of your thralls is reduced to 0 Hit Points
+      consumption:
+        scaling:
+          allowed: false
+          max: ''
+        spellSlot: false
+        targets:
+          - type: itemUses
+            value: '1'
+            target: ''
+            scaling:
+              mode: ''
+              formula: ''
+      description:
+        chatFlavor: ''
+      duration:
+        units: inst
+        concentration: false
+        override: false
+      effects: []
+      range:
+        override: false
+        units: any
+        special: ''
+      target:
+        template:
+          contiguous: false
+          units: ft
+          type: ''
+        affects:
+          choice: false
+          count: '1'
+          type: creature
+          special: ''
+        override: false
+        prompt: false
+      uses:
+        spent: 0
+        recovery: []
+        max: ''
+      visibility:
+        identifier: ''
+        level:
+          min: null
+          max: null
+        requireAttunement: false
+        requireIdentification: false
+        requireMagic: false
+      healing:
+        number: null
+        denomination: ''
+        types:
+          - healing
+        custom:
+          enabled: true
+          formula: '1 + 2 * @classes.necromancer.levels'
+        scaling:
+          number: 1
+          mode: ''
+        bonus: ''
+      appliedEffects: []
+    valdNecUndySvRst:
+      _id: valdNecUndySvRst
+      type: utility
+      name: Restore Use (Spell Slot)
+      img: ''
+      sort: 100000
+      activation:
+        type: ''
+        value: null
+        override: false
+        condition: ''
+      consumption:
+        scaling:
+          allowed: true
+          max: '7'
+        spellSlot: false
+        targets:
+          - type: spellSlots
+            value: '1'
+            target: '3'
+            scaling:
+              mode: level
+              formula: ''
+      description:
+        chatFlavor: ''
+      duration:
+        units: inst
+        concentration: false
+        override: false
+      effects: []
+      range:
+        override: false
+        units: self
+        special: ''
+      target:
+        template:
+          contiguous: false
+          units: ft
+          type: ''
+        affects:
+          choice: false
+          count: ''
+          type: self
+          special: ''
+        override: false
+        prompt: false
+      uses:
+        spent: 0
+        recovery: []
+        max: ''
+      visibility:
+        identifier: ''
+        level:
+          min: null
+          max: null
+        requireAttunement: false
+        requireIdentification: false
+        requireMagic: false
+      appliedEffects: []
   enchant: {}
   identifier: undying-servitude
 _stats:

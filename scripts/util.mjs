@@ -1,3 +1,5 @@
+import { I18N } from "./constants.mjs";
+
 /**
  * Pick the single client that should run a side-effect for a given actor,
  * to avoid duplicate writes when multiple clients have the actor loaded.
@@ -45,4 +47,29 @@ export function measureDistance(tokenA, tokenB) {
   const dx = (a.x - b.x) / size;
   const dy = (a.y - b.y) / size;
   return Math.hypot(dx, dy) * sceneDist;
+}
+
+/**
+ * Localize (and optionally format) a key from this module's namespace.
+ * @param {string} key      Key relative to the module namespace, e.g. "DarkArcana.Restored".
+ * @param {object} [data]   Format data; when provided, game.i18n.format is used.
+ * @returns {string}
+ */
+export function t(key, data) {
+  const full = `${I18N}.${key}`;
+  return data ? game.i18n.format(full, data) : game.i18n.localize(full);
+}
+
+/**
+ * Replace the label of the activity usage dialog's scaling slider.
+ * Matches the label dnd5e renders ("DND5E.ScalingValue", in whatever language is active),
+ * so it works for non-English clients too.
+ * @param {HTMLElement} root   Rendered dialog element.
+ * @param {string} label       Replacement label.
+ */
+export function relabelScalingField(root, label) {
+  const original = game.i18n.localize("DND5E.ScalingValue").trim().toLowerCase();
+  for ( const node of root.querySelectorAll("label, span.label") ) {
+    if ( (node.textContent ?? "").trim().toLowerCase() === original ) node.textContent = label;
+  }
 }

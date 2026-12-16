@@ -133,14 +133,14 @@ system:
       creatureSizes: []
       creatureTypes: []
       match:
-        attacks: false
+        attacks: true
         disposition: true
         proficiency: false
-        saves: false
+        saves: true
         ability: ''
       profiles:
         - _id: valdNecADprfSkel
-          count: ''
+          count: '2 * @scaling - 1'
           name: Skeleton (from a pile of bones)
           uuid: Compendium.necromancer-class-valdas.thralls.Actor.valdNecSkelet001
           level:
@@ -148,7 +148,7 @@ system:
             max: null
           types: []
         - _id: valdNecADprfSpir
-          count: ''
+          count: '2 * @scaling - 1'
           name: Spirit (from a recent corpse)
           uuid: Compendium.necromancer-class-valdas.thralls.Actor.valdNecSpirit001
           level:
@@ -156,7 +156,7 @@ system:
             max: null
           types: []
         - _id: valdNecADprfZomb
-          count: ''
+          count: '2 * @scaling - 1'
           name: Zombie (from a corpse)
           uuid: Compendium.necromancer-class-valdas.thralls.Actor.valdNecZombie001
           level:
@@ -166,7 +166,7 @@ system:
       summon:
         identifier: ''
         mode: ''
-        prompt: false
+        prompt: true
       uses:
         spent: 0
         recovery: []

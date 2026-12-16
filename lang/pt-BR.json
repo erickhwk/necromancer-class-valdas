@@ -1,1 +1,32 @@
-{}
+{
+  "NECROMANCER_VALDAS": {
+    "AnimateDead": {
+      "MissingSpell": "A magia Animate Dead não foi encontrada neste ator. Verifique se a concessão de Animate Dead do nível 5 foi concluída."
+    },
+    "CharnelTouch": {
+      "PointsToSpend": "Pontos a Gastar"
+    },
+    "CriticalSpellcasting": {
+      "Title": "Critical Spellcasting",
+      "Subtitle": "Necromancer (1 no teste)",
+      "SubtitleImproved": "Necromancer (1 ou 2 no teste)",
+      "Headline": "{target} tirou {roll} no teste de resistência contra {spell}: <strong>Falha Crítica</strong>. O teste falha automaticamente. Não aplique o dano normal da magia a esta criatura; role o dano crítico abaixo.",
+      "DamageHint": "O dano crítico rola todos os dados de dano da magia duas vezes (incluindo nível superior e escala de truques). Use os botões Aplicar no card de dano para causá-lo apenas a esta criatura.",
+      "NoDamage": "Esta magia não causa dano.",
+      "RollButton": "Rolar Dano Crítico",
+      "Rolled": "Rolado",
+      "MissingActivity": "Critical Spellcasting: a atividade da magia não foi encontrada ou não rola dano."
+    },
+    "DarkArcana": {
+      "SpellSlotLevel": "Nível do Espaço de Magia",
+      "MissingCharnelTouch": "Dark Arcana: Charnel Touch não encontrado neste ator; o pool não foi atualizado.",
+      "PoolFull": "<strong>Dark Arcana:</strong> o pool de Charnel Touch já está cheio; {restored} pontos desperdiçados.",
+      "Restored": "<strong>Dark Arcana:</strong> o pool de Charnel Touch recupera <strong>{restored}</strong> pontos.",
+      "RestoredOne": "<strong>Dark Arcana:</strong> o pool de Charnel Touch recupera <strong>{restored}</strong> ponto."
+    },
+    "SlotRestore": {
+      "AlreadyAvailable": "{name} já está disponível; nenhum espaço de magia foi gasto.",
+      "SlotLevelLabel": "Espaço de magia (1 = nível {min}, 2 = nível {next}, …)"
+    }
+  }
+}

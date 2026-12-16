@@ -27,7 +27,7 @@ effects:
     flags: {}
     changes:
       - { key: system.details.type.value, mode: 5, value: undead, priority: null }
-      - { key: system.attributes.senses.truesight, mode: 5, value: '120', priority: null }
+      - { key: system.attributes.senses.ranges.truesight, mode: 5, value: '120', priority: null }
     tint: null
     type: base
     system: {}

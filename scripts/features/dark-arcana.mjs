@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../constants.mjs";
-import { getPrimaryHandlerId } from "../util.mjs";
+import { getPrimaryHandlerId, relabelScalingField, t } from "../util.mjs";
 
 const FEATURE_ID = "dark-arcana";
 const CHARNEL_TOUCH_IDENTIFIER = "charnel-touch";
@@ -19,6 +19,8 @@ async function onChatMessage(message) {
 
     const activityUuid = message.flags?.dnd5e?.activity?.uuid;
     if (!activityUuid) return;
+    // Only the "Recovered Points" formula roll refills the pool.
+    if (message.flags?.dnd5e?.roll?.type !== "generic") return;
 
     const activity = await fromUuid(activityUuid);
     if (!activity) return;
@@ -49,9 +51,7 @@ async function onChatMessage(message) {
       i => i.system?.identifier === CHARNEL_TOUCH_IDENTIFIER
     );
     if (!charnelTouch) {
-      ui.notifications.warn(
-        "Dark Arcana: Charnel Touch feature not found on this actor; pool not updated."
-      );
+      ui.notifications.warn(t("DarkArcana.MissingCharnelTouch"));
       return;
     }
 
@@ -59,8 +59,7 @@ async function onChatMessage(message) {
     if (currentSpent <= 0) {
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor }),
-        content:
-          `<p><strong>Dark Arcana:</strong> Charnel Touch pool already at maximum — ${restored} potential points wasted.</p>`,
+        content: `<p>${t("DarkArcana.PoolFull", { restored })}</p>`,
       });
       return;
     }
@@ -71,8 +70,9 @@ async function onChatMessage(message) {
 
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }),
-      content:
-        `<p><strong>Dark Arcana:</strong> Charnel Touch pool regains <strong>${actuallyRestored}</strong> point${actuallyRestored === 1 ? "" : "s"}.</p>`,
+      content: `<p>${t(actuallyRestored === 1 ? "DarkArcana.RestoredOne" : "DarkArcana.Restored", {
+        restored: actuallyRestored
+      })}</p>`,
     });
   } catch (err) {
     console.error(`${MODULE_ID} | Dark Arcana chat hook failed`, err);
@@ -92,12 +92,7 @@ function onUsageDialogRender(app, html) {
     const root = html instanceof HTMLElement ? html : html?.[0];
     if (!root) return;
 
-    const labels = root.querySelectorAll("label, span.label, .form-group > label");
-    for (const node of labels) {
-      if (/^\s*Scaling Value\s*$/i.test(node.textContent ?? "")) {
-        node.textContent = "Spell Slot Level";
-      }
-    }
+    relabelScalingField(root, t("DarkArcana.SpellSlotLevel"));
   } catch (err) {
     console.warn(`${MODULE_ID} | Dark Arcana dialog relabel failed`, err);
   }

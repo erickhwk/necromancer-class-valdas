@@ -3,7 +3,9 @@ name: Release
 on:
   push:
     tags:
+      # Accept both "v1.2.3" and "1.2.3" (GitHub's release form doesn't add the "v").
       - 'v*.*.*'
+      - '[0-9]+.[0-9]+.[0-9]+'
 
 permissions:
   contents: write
@@ -19,6 +21,8 @@ jobs:
         id: version
         run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
+      # The manifest must point at the *latest* release so installed copies can
+      # detect updates; only the download is pinned to this tag.
       - name: Update module.json with release URLs and version
         env:
           VERSION: ${{ steps.version.outputs.VERSION }}
@@ -26,7 +30,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           jq --arg v "$VERSION" \
-             --arg manifest "https://github.com/$REPO/releases/download/$TAG/module.json" \
+             --arg manifest "https://github.com/$REPO/releases/latest/download/module.json" \
              --arg download "https://github.com/$REPO/releases/download/$TAG/module.zip" \
              '.version = $v | .manifest = $manifest | .download = $download' \
              module.json > module.tmp.json

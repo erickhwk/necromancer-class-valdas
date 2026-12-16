@@ -21,12 +21,13 @@ system:
       action required).</p>
 
       <section class="secret"><p><strong>Foundry Note</strong></p>
-      <p>The 1/rest charge is tracked via Limited Uses on this feature
-      and recovers on short or long rest. Resolve the redirected-attack
-      mechanic manually at the table (move the attack target from you
-      to a thrall token within 5 ft). The slot-spend recovery (level 2+)
-      is also manual — when you expend a slot for this purpose, mark
-      the Uses back to 0/1 on the feature card.</p></section>
+      <p>Use the <em>Redirect Attack</em> activity when you are hit: it
+      spends the feature's use (recovered on a Short or Long Rest). Then
+      apply the attack's damage to a thrall within 5 feet of you instead
+      of to yourself.</p>
+      <p>The <em>Restore Use (Spell Slot)</em> activity expends a level 2+
+      spell slot of your choice and restores the use automatically. It
+      won't let you spend a slot while the use is still available.</p></section>
     chat: ''
   source:
     book: Valda's Spires of Secrets
@@ -49,11 +50,126 @@ system:
     level: 10
   properties: []
   requirements: Necromancer 10 (Overlord)
-  activation:
-    type: reaction
-    cost: 1
-    condition: When you are targeted by an attack
-  activities: {}
+  activities:
+    valdNecSacThrUse:
+      _id: valdNecSacThrUse
+      type: utility
+      name: Redirect Attack
+      img: ''
+      sort: 0
+      activation:
+        type: reaction
+        value: 1
+        override: false
+        condition: When you are hit by an attack roll
+      consumption:
+        scaling:
+          allowed: false
+          max: ''
+        spellSlot: false
+        targets:
+          - type: itemUses
+            value: '1'
+            target: ''
+            scaling:
+              mode: ''
+              formula: ''
+      description:
+        chatFlavor: ''
+      duration:
+        units: inst
+        concentration: false
+        override: false
+      effects: []
+      range:
+        override: false
+        units: ft
+        value: 5
+        special: ''
+      target:
+        template:
+          contiguous: false
+          units: ft
+          type: ''
+        affects:
+          choice: false
+          count: '1'
+          type: creature
+          special: ''
+        override: false
+        prompt: false
+      uses:
+        spent: 0
+        recovery: []
+        max: ''
+      visibility:
+        identifier: ''
+        level:
+          min: null
+          max: null
+        requireAttunement: false
+        requireIdentification: false
+        requireMagic: false
+      appliedEffects: []
+    valdNecSacThrRst:
+      _id: valdNecSacThrRst
+      type: utility
+      name: Restore Use (Spell Slot)
+      img: ''
+      sort: 100000
+      activation:
+        type: ''
+        value: null
+        override: false
+        condition: ''
+      consumption:
+        scaling:
+          allowed: true
+          max: '8'
+        spellSlot: false
+        targets:
+          - type: spellSlots
+            value: '1'
+            target: '2'
+            scaling:
+              mode: level
+              formula: ''
+      description:
+        chatFlavor: ''
+      duration:
+        units: inst
+        concentration: false
+        override: false
+      effects: []
+      range:
+        override: false
+        units: self
+        special: ''
+      target:
+        template:
+          contiguous: false
+          units: ft
+          type: ''
+        affects:
+          choice: false
+          count: ''
+          type: self
+          special: ''
+        override: false
+        prompt: false
+      uses:
+        spent: 0
+        recovery: []
+        max: ''
+      visibility:
+        identifier: ''
+        level:
+          min: null
+          max: null
+        requireAttunement: false
+        requireIdentification: false
+        requireMagic: false
+      appliedEffects: []
   enchant: {}
   identifier: sacrificial-thralls
 _stats:

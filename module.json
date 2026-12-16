@@ -1,8 +1,8 @@
 {
   "id": "necromancer-class-valdas",
   "title": "Necromancer (Valda's Spires of Secrets)",
-  "description": "Adds the Necromancer class and the Overlord Grave Ambition subclass from Valda's Spires of Secrets (2024 ruleset) to D&D 5e. Includes the seven undead thralls as actors, the Necromancer-modified Animate Dead spell with Skeleton/Spirit/Zombie summon profiles, and targeted JS automation for Critical Spellcasting and Dark Arcana. Recommends DAE + Times-Up for round-based Active Effect expiration.",
-  "version": "1.0.0",
+  "description": "Adds the Necromancer class and the Overlord Grave Ambition subclass from Valda's Spires of Secrets (2024 ruleset) to D&D 5e. Includes the seven undead thralls as actors, the Necromancer-modified Animate Dead spell with Skeleton/Spirit/Zombie summon profiles, and targeted JS automation for Critical Spellcasting, Dark Arcana, Sacrificial Thralls and Undying Servitude. Recommends DAE + Times-Up for round-based Active Effect expiration.",
+  "version": "1.1.0",
   "authors": [
     {
       "name": "erickhwk",
@@ -65,7 +65,12 @@
       },
       "flags": {
         "dnd5e": {
-          "types": ["class", "subclass", "feat"]
+          "types": [
+            "class",
+            "subclass",
+            "feat",
+            "spell"
+          ]
         }
       }
     },
@@ -85,7 +90,10 @@
     {
       "name": "Necromancer (Valda's)",
       "sorting": "m",
-      "packs": ["class-features", "thralls"]
+      "packs": [
+        "class-features",
+        "thralls"
+      ]
     }
   ],
   "url": "https://github.com/erickhwk/necromancer-class-valdas",

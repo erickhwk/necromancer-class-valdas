@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../constants.mjs";
+import { relabelScalingField, t } from "../util.mjs";
 
 const CHARNEL_TOUCH_IDENTIFIER = "charnel-touch";
 
@@ -16,18 +17,11 @@ function onUsageDialogRender(app, html) {
   try {
     const activity = app?.activity ?? app?.config?.activity;
     const item = activity?.item ?? activity?.parent;
-    if (item?.system?.identifier !== CHARNEL_TOUCH_IDENTIFIER) return;
+    if ( item?.system?.identifier !== CHARNEL_TOUCH_IDENTIFIER ) return;
 
     const root = html instanceof HTMLElement ? html : html?.[0];
-    if (!root) return;
-
-    const labels = root.querySelectorAll("label, span.label, .form-group > label");
-    for (const node of labels) {
-      if (/^\s*Scaling Value\s*$/i.test(node.textContent ?? "")) {
-        node.textContent = "Points to Spend";
-      }
-    }
-  } catch (err) {
+    if ( root ) relabelScalingField(root, t("CharnelTouch.PointsToSpend"));
+  } catch(err) {
     console.warn(`${MODULE_ID} | Charnel Touch dialog relabel failed`, err);
   }
 }
